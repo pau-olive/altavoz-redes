@@ -1,0 +1,6 @@
+#!/bin/sh
+# Panel web de Altavoz (solo 127.0.0.1 por defecto, usuario y contraseña).
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PY="$ROOT/.venv/bin/python"; [ -x "$PY" ] || PY=python3
+umask 077
+cd "$ROOT" && exec "$PY" -m altavoz.dashboard "$@"

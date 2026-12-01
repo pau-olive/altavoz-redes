@@ -1,0 +1,95 @@
+# Altavoz: configuración de ejemplo con marcas ficticias. Todo lo que manda mensajes está APAGADO por defecto.
+# Para enviar de verdad hacen falta las 4 llaves a la vez:
+#   1) [global] dry_run = false
+#   2) [accounts.X] enabled = true
+#   3) approved = true en templates/X.toml (textos revisados por una persona)
+#   4) que exista el fichero ENABLE_SENDING en la carpeta raíz
+# Y en cualquier momento:  bin/altavoz kill on   (o crear el fichero KILL) lo para todo.
+
+[global]
+dry_run = true
+timezone = "Europe/Madrid"
+window_start = "09:00"
+window_end = "21:00"
+combined_action_cap = 0      # tope conjunto DMs + acciones de otro bot en la misma cuenta (0 = se cuentan aparte)
+alert_email = ""             # vacío = la alerta solo va al panel y al log
+alert_from = "altavoz@example.com"
+dashboard_host = "127.0.0.1"
+dashboard_port = 8797
+
+[sending]
+min_gap_minutes = 9          # pausa aleatoria entre dos DMs de la misma cuenta
+max_gap_minutes = 28
+skip_tick_probability = 0.25 # a veces "no hace nada" aunque toque, para no ser regular
+typing_cps_min = 4           # velocidad de tecleo humana (caracteres/segundo)
+typing_cps_max = 9
+inbox_check_minutes = 40     # cada cuánto se miran respuestas
+max_per_day = 30             # techo absoluto por cuenta
+
+[warmup]
+# [día desde el primer envío real, tope diario]: empieza en 5 y sube cada 2-3 días hasta 30 en ~2 semanas.
+# Cualquier bloqueo/desafío: pausa automática 24-48 h (vuelve sola) y un escalón atrás.
+ramp = [[1, 5], [3, 8], [5, 12], [7, 16], [10, 20], [12, 25], [14, 30]]
+pause_hours = [24, 48]
+
+[discovery]
+max_new_per_run = 200
+page_delay_seconds = [4, 9]
+skip_private = false
+skip_verified = true
+skip_no_name = false
+exclude_usernames = ["ejemplo.inversiones", "ejemplo.subastas", "ejemplo.academia"]  # cuentas propias
+skip_keywords = ["agency", "inmobiliaria", "inmo", "realestate", "real_estate", "agencia", "shop", "tienda", "store", "promo", "bot"]
+
+[guard]
+# Expresiones regulares que NUNCA pueden salir en un mensaje (además de los enlaces acortados).
+# Útil para teléfonos internos, nombres de socios o palabras vetadas. Formato: [patrón, motivo].
+forbidden = [
+  ['9\D{0,3}0\D{0,3}0\D{0,3}0\D{0,3}0\D{0,3}0', "teléfono interno 900 000 0xx"],
+  ['competidor ?ficticio', "marca vetada"],
+]
+
+# Coordinación opcional con otro automatismo que use la MISMA cuenta (p. ej. un bot de follows).
+# Si existe el fichero, se lee {cuenta: {"pause_until": epoch, "login_blocked": bool, "actions_today": n, "paused_today": bool}}
+[coordination]
+state_file = ""
+
+[accounts.inversiones]
+label = "Ejemplo Inversiones"
+handle = "ejemplo.inversiones"
+description = "Ejemplo Inversiones: inmuebles para invertir con descuento. Tono cercano y profesional."
+enabled = false
+templates = "templates/inversiones.toml"
+
+[accounts.subastas]
+label = "Ejemplo Subastas"
+handle = "ejemplo.subastas"
+description = "Ejemplo Subastas: formación y acompañamiento en subastas públicas de inmuebles. Tono cercano, técnico y prudente."
+enabled = false
+templates = "templates/subastas.toml"
+
+[accounts.academia]
+label = "Ejemplo Academia"
+handle = "ejemplo.academia"
+description = "Ejemplo Academia: formación para aprender a invertir en inmuebles. Tono didáctico y motivador."
+enabled = false
+templates = "templates/academia.toml"
+
+[replies]
+# Respuestas automáticas a comentarios de las publicaciones PROPIAS de cada cuenta.
+# Parar solo esto: touch REPLIES_OFF   ·   parar todo: bin/altavoz kill on
+accounts = ["inversiones", "subastas", "academia"]
+max_per_day = 30          # respuestas públicas por cuenta y día
+max_per_run = 3           # por pasada (cron cada 10 min) y cuenta
+gap_seconds = [70, 210]   # hueco aleatorio entre dos respuestas
+next_run_minutes = [6, 18]
+days_back = 14
+window_start = "09:00"
+window_end = "22:00"
+pause_hours = [24, 48]
+info_url = "https://example.com"   # enlace por defecto que se manda por DM a quien pide información
+keywords = ["info", "quiero info", "dossier", "precio", "me interesa", "curso", "subasta"]
+
+[replies.links]
+# código de publicación -> enlace específico que se manda por DM a quien pide info
+DEMO123abc = "https://example.com/oportunidades/piso-demo"

@@ -1,0 +1,5 @@
+# Altavoz: programador cada 10 minutos (sigue en SIMULACIÓN mientras config.toml tenga dry_run = true).
+# xvfb-run da una pantalla virtual al Chrome con sesión cuando la cuenta está en modo real.
+*/10 * * * * cd /opt/altavoz && /usr/bin/flock -n data/tick.lock /usr/bin/xvfb-run -a bin/altavoz tick >> data/tick.log 2>&1
+# Respuestas a comentarios (opcional). Quita --seco para publicar de verdad.
+*/10 * * * * cd /opt/altavoz && /usr/bin/flock -n data/replies.lock /usr/bin/xvfb-run -a bin/altavoz replies --seco >> data/replies.log 2>&1

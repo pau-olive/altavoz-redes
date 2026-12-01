@@ -1,0 +1,6 @@
+#!/bin/sh
+# Lanzador de Altavoz (usa el venv del proyecto si existe).
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PY="$ROOT/.venv/bin/python"; [ -x "$PY" ] || PY=python3
+umask 077
+cd "$ROOT" && exec "$PY" -m altavoz.cli_main "$@"

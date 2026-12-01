@@ -1,0 +1,5 @@
+# El modo demo y los tests solo usan la biblioteca estándar (Python 3.11+).
+# Modo real con Instagram (navegador con sesión):
+playwright>=1.45
+# Modo real con TikTok (cifrado de tokens):
+cryptography>=42

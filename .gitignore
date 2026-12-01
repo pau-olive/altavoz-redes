@@ -1,0 +1,11 @@
+.venv/
+data/
+profiles/
+__pycache__/
+*.pyc
+.env
+KILL
+ENABLE_SENDING
+REPLIES_OFF
+*.sqlite3*
+*.log

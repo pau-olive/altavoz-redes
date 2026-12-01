@@ -1,0 +1,15 @@
+[Unit]
+Description=Altavoz - panel web (solo 127.0.0.1:8797, usuario y contraseña)
+After=network.target
+
+[Service]
+# Ajusta usuario y ruta. La contraseña se genera en data/panel_password o se fija con ALTAVOZ_PANEL_PASSWORD.
+User=altavoz
+WorkingDirectory=/opt/altavoz
+EnvironmentFile=-/opt/altavoz/.env
+ExecStart=/opt/altavoz/.venv/bin/python -m altavoz.dashboard
+Restart=on-failure
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
