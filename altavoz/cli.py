@@ -126,7 +126,7 @@ def main(argv=None):
         need(rest)
         a = rest[0]
         tpl = eng.templates(a)
-        for lead in ({"first_name": "Marta", "username": "marta.inv"}, {"first_name": "", "username": "user_123"}):
+        for lead in ({"first_name": "Marta", "username": "marta.casa"}, {"first_name": "", "username": "user_123"}):
             print(f"--- lead de ejemplo: {lead}")
             for i, v in enumerate(tpl["initial"]["variants"]):
                 print(f"[I{'ABCDE'[i]}] {templating.render(v, lead, cfg.accounts[a]['label'])}")

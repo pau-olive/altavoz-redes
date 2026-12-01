@@ -1,0 +1,15 @@
+# Ejemplo Guías (marca ficticia): contenido divulgativo para quien compra su primera vivienda.
+approved = false
+
+[initial]
+variants = [
+  "{saludo}! Gracias por seguir a {cuenta}. ¿Estás buscando tu primera vivienda o ya has pasado por una compra?",
+  "{saludo}, ¿qué tal? Vi que nos sigues. ¿Qué tema te gustaría que tratáramos en los próximos vídeos?",
+  "{saludo}! Gracias por estar por aquí. ¿Qué te frena más a la hora de comprar: la entrada, la hipoteca o no saber por dónde empezar?",
+]
+
+[[followups]]
+after_days = 3
+variants = [
+  "{saludo}, por si se te pasó: la guía de primera compra de {cuenta} es gratis. Si quieres, te dejo el enlace por aquí.",
+]

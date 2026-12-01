@@ -1,13 +1,13 @@
-# Ejemplo Inversiones (marca ficticia): personas interesadas en invertir en inmuebles.
+# Ejemplo Vivienda (marca ficticia): personas que buscan casa para comprar o alquilar.
 # Placeholders: {saludo} = "Hola Marta" o "Hola" si no hay nombre fiable; {first_name}; {username}; {cuenta}
 approved = false
 
 [initial]
 variants = [
-  "{saludo}! Gracias por seguir a {cuenta}. Una pregunta rápida: ¿ahora mismo estás buscando algo para invertir o de momento vas siguiendo el mercado?",
-  "{saludo}, ¿qué tal? Vi que nos sigues y quería saludarte. ¿Qué tipo de inmueble te interesa más: vivienda, local o algo para reformar?",
+  "{saludo}! Gracias por seguir a {cuenta}. Una pregunta rápida: ¿ahora mismo estás buscando casa o de momento vas siguiendo el mercado?",
+  "{saludo}, ¿qué tal? Vi que nos sigues y quería saludarte. ¿Qué buscas: piso, casa con jardín o algo para reformar?",
   "{saludo}! Gracias por estar por aquí. Si me dices zona y presupuesto aproximado, te digo si tenemos algo que encaje. ¿Te parece?",
-  "{saludo}, te escribo del equipo de {cuenta}. Por curiosidad: ¿has invertido alguna vez en inmuebles o sería tu primera operación?",
+  "{saludo}, te escribo del equipo de {cuenta}. Por curiosidad: ¿sería tu primera vivienda o ya has comprado antes?",
 ]
 
 [[followups]]
@@ -20,6 +20,6 @@ variants = [
 [[followups]]
 after_days = 7
 variants = [
-  "{saludo}, último mensaje, prometido. Si en algún momento quieres ver oportunidades, escríbeme por aquí y lo vemos. Un saludo!",
+  "{saludo}, último mensaje, prometido. Si en algún momento quieres ver viviendas, escríbeme por aquí y lo vemos. Un saludo!",
   "No te molesto más. Cuando quieras echar un vistazo, aquí estamos. Buen día!",
 ]

@@ -38,7 +38,7 @@ page_delay_seconds = [4, 9]
 skip_private = false
 skip_verified = true
 skip_no_name = false
-exclude_usernames = ["ejemplo.inversiones", "ejemplo.subastas", "ejemplo.academia"]  # cuentas propias
+exclude_usernames = ["ejemplo.vivienda", "ejemplo.reformas", "ejemplo.guias"]  # cuentas propias
 skip_keywords = ["agency", "inmobiliaria", "inmo", "realestate", "real_estate", "agencia", "shop", "tienda", "store", "promo", "bot"]
 
 [guard]
@@ -54,31 +54,31 @@ forbidden = [
 [coordination]
 state_file = ""
 
-[accounts.inversiones]
-label = "Ejemplo Inversiones"
-handle = "ejemplo.inversiones"
-description = "Ejemplo Inversiones: inmuebles para invertir con descuento. Tono cercano y profesional."
+[accounts.vivienda]
+label = "Ejemplo Vivienda"
+handle = "ejemplo.vivienda"
+description = "Ejemplo Vivienda: pisos y casas en venta y alquiler. Tono cercano y profesional."
 enabled = false
-templates = "templates/inversiones.toml"
+templates = "templates/vivienda.toml"
 
-[accounts.subastas]
-label = "Ejemplo Subastas"
-handle = "ejemplo.subastas"
-description = "Ejemplo Subastas: formación y acompañamiento en subastas públicas de inmuebles. Tono cercano, técnico y prudente."
+[accounts.reformas]
+label = "Ejemplo Reformas"
+handle = "ejemplo.reformas"
+description = "Ejemplo Reformas: reformas de cocina, baño y vivienda completa. Tono cercano, técnico y prudente."
 enabled = false
-templates = "templates/subastas.toml"
+templates = "templates/reformas.toml"
 
-[accounts.academia]
-label = "Ejemplo Academia"
-handle = "ejemplo.academia"
-description = "Ejemplo Academia: formación para aprender a invertir en inmuebles. Tono didáctico y motivador."
+[accounts.guias]
+label = "Ejemplo Guías"
+handle = "ejemplo.guias"
+description = "Ejemplo Guías: vídeos y guías gratis para comprar la primera vivienda. Tono didáctico y motivador."
 enabled = false
-templates = "templates/academia.toml"
+templates = "templates/guias.toml"
 
 [replies]
 # Respuestas automáticas a comentarios de las publicaciones PROPIAS de cada cuenta.
 # Parar solo esto: touch REPLIES_OFF   ·   parar todo: bin/altavoz kill on
-accounts = ["inversiones", "subastas", "academia"]
+accounts = ["vivienda", "reformas", "guias"]
 max_per_day = 30          # respuestas públicas por cuenta y día
 max_per_run = 3           # por pasada (cron cada 10 min) y cuenta
 gap_seconds = [70, 210]   # hueco aleatorio entre dos respuestas
@@ -88,8 +88,8 @@ window_start = "09:00"
 window_end = "22:00"
 pause_hours = [24, 48]
 info_url = "https://example.com"   # enlace por defecto que se manda por DM a quien pide información
-keywords = ["info", "quiero info", "dossier", "precio", "me interesa", "curso", "subasta"]
+keywords = ["info", "quiero info", "dossier", "precio", "me interesa", "guía", "presupuesto"]
 
 [replies.links]
 # código de publicación -> enlace específico que se manda por DM a quien pide info
-DEMO123abc = "https://example.com/oportunidades/piso-demo"
+DEMO123abc = "https://example.com/viviendas/piso-demo"

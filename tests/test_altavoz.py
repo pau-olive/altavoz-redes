@@ -92,7 +92,7 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(f("Capital Invest SL"), "")
         self.assertEqual(f("juan123"), "")
         self.assertEqual(f(""), "")
-        self.assertEqual(f("ejemplo_academia", "ejemplo_academia"), "")
+        self.assertEqual(f("ejemplo_guias", "ejemplo_guias"), "")
         self.assertEqual(f("NORTE LUX VALENCIA"), "")
         self.assertEqual(f("cocinafit.UE"), "")
 
@@ -134,9 +134,9 @@ class SchedulerDryRunTests(unittest.TestCase):
             {"username": "inmo_costa", "full_name": "Inmobiliaria Costa"},
             {"username": "famoso", "full_name": "Famoso", "is_verified": True},
             {"username": "u1", "full_name": "duplicado"}]
-        added, skipped = self.eng.discover("inversiones", at(2026, 11, 23, 10), users=users)
+        added, skipped = self.eng.discover("vivienda", at(2026, 11, 23, 10), users=users)
         self.assertEqual((added, skipped), (5, 2))
-        self.assertEqual(self.eng.discover("inversiones", at(2026, 11, 23, 11), users=followers(5)), (0, 0))
+        self.assertEqual(self.eng.discover("vivienda", at(2026, 11, 23, 11), users=followers(5)), (0, 0))
 
     def test_window(self):
         self.assertFalse(in_window(self.cfg, at(2026, 11, 23, 8, 59)))
@@ -145,7 +145,7 @@ class SchedulerDryRunTests(unittest.TestCase):
         self.assertFalse(in_window(self.cfg, at(2026, 11, 23, 21, 0)))
 
     def test_dry_run_never_uses_driver_and_keeps_leads_new(self):
-        self.eng.discover("inversiones", at(2026, 11, 23, 9), users=followers(10))
+        self.eng.discover("vivienda", at(2026, 11, 23, 9), users=followers(10))
 
         class Boom:
             def __getattr__(self, n):
@@ -153,7 +153,7 @@ class SchedulerDryRunTests(unittest.TestCase):
 
         t, results = at(2026, 11, 23, 9), []
         while t < at(2026, 11, 23, 23):
-            results.append(self.eng.try_send("inversiones", t, Boom()))
+            results.append(self.eng.try_send("vivienda", t, Boom()))
             t += timedelta(minutes=10)
         sims = [r for r in results if r.startswith("simulado")]
         self.assertEqual(len(sims), 5, results)                # rampa día 1 = 5
@@ -165,15 +165,15 @@ class SchedulerDryRunTests(unittest.TestCase):
         self.assertTrue(all(g >= 9 for g in gaps), gaps)
 
     def test_kill_switch(self):
-        self.eng.discover("inversiones", at(2026, 11, 23, 9), users=followers(3))
+        self.eng.discover("vivienda", at(2026, 11, 23, 9), users=followers(3))
         (self.cfg.root / "KILL").touch()
-        self.assertEqual(self.eng.try_send("inversiones", at(2026, 11, 23, 10), None), "kill")
+        self.assertEqual(self.eng.try_send("vivienda", at(2026, 11, 23, 10), None), "kill")
         (self.cfg.root / "KILL").unlink()
         self.db.set_setting("kill", "1")
-        self.assertEqual(self.eng.try_send("inversiones", at(2026, 11, 23, 10), None), "kill")
+        self.assertEqual(self.eng.try_send("vivienda", at(2026, 11, 23, 10), None), "kill")
 
     def test_not_live_without_all_keys(self):
-        self.assertFalse(self.eng.live("inversiones"))
+        self.assertFalse(self.eng.live("vivienda"))
 
 
 class SchedulerLiveFakeDriverTests(unittest.TestCase):
@@ -188,12 +188,12 @@ class SchedulerLiveFakeDriverTests(unittest.TestCase):
         return out
 
     def test_warmup_followups_and_replies(self):
-        self.assertTrue(self.eng.live("inversiones"))
-        self.eng.discover("inversiones", at(2026, 11, 23, 9), users=followers(40))
+        self.assertTrue(self.eng.live("vivienda"))
+        self.eng.discover("vivienda", at(2026, 11, 23, 9), users=followers(40))
         drv = FakeDriver()
-        self.run_day("inversiones", 23, drv)
+        self.run_day("vivienda", 23, drv)
         self.assertEqual(len(drv.sent), 5)                     # día 1: 5
-        self.run_day("inversiones", 26, drv)                      # día 4: 8 (rampa 22/11), incluye seguimientos del día+3
+        self.run_day("vivienda", 26, drv)                      # día 4: 8 (rampa 22/11), incluye seguimientos del día+3
         self.assertEqual(len(drv.sent), 5 + 8)
         fu = self.db.q("select * from messages where kind='followup'")
         self.assertEqual(len(fu), 5)
@@ -201,42 +201,42 @@ class SchedulerLiveFakeDriverTests(unittest.TestCase):
         # respuesta de u0 -> deja de recibir seguimientos
         lead = self.db.one("select * from leads where username='u0'")
         ts = int(datetime.fromisoformat(lead["contacted_at"]).timestamp() * 1e6) + 3_600_000_000
-        n = self.eng.ingest_inbox("inversiones", [{"username": "u0", "item_id": "a1", "timestamp_us": ts, "text": "Sí, cuéntame"}],
+        n = self.eng.ingest_inbox("vivienda", [{"username": "u0", "item_id": "a1", "timestamp_us": ts, "text": "Sí, cuéntame"}],
                                   at(2026, 11, 26, 22))
         self.assertEqual(n, 1)
-        self.assertEqual(self.eng.ingest_inbox("inversiones", [{"username": "u0", "item_id": "a1", "timestamp_us": ts, "text": "Sí"}],
+        self.assertEqual(self.eng.ingest_inbox("vivienda", [{"username": "u0", "item_id": "a1", "timestamp_us": ts, "text": "Sí"}],
                                                at(2026, 11, 26, 22)), 0)  # idempotente
         self.assertEqual(self.db.one("select status from leads where username='u0'")["status"], "replied")
-        self.eng.ingest_inbox("inversiones", [{"username": "u1", "item_id": "a2", "timestamp_us": ts, "text": "no me interesa"}],
+        self.eng.ingest_inbox("vivienda", [{"username": "u1", "item_id": "a2", "timestamp_us": ts, "text": "no me interesa"}],
                               at(2026, 11, 26, 22))
         self.assertEqual(self.db.one("select status from leads where username='u1'")["status"], "do_not_contact")
-        self.run_day("inversiones", 30, drv)                      # día 8: 15/día; F2 para u2..u4 pero no u0/u1
+        self.run_day("vivienda", 30, drv)                      # día 8: 15/día; F2 para u2..u4 pero no u0/u1
         f2 = {r["username"] for r in self.db.q("select l.username from messages m join leads l on l.id=m.lead_id where m.variant like 'F2%'")}
         self.assertEqual(f2, {"u2", "u3", "u4"})
         self.assertEqual(daily_cap(self.cfg, "2026-11-23", at(2026, 12, 10, 10)), 30)   # día 18: techo 30
 
     def test_block_pauses_and_alerts(self):
-        self.eng.discover("academia", at(2026, 11, 23, 9), users=followers(3))
+        self.eng.discover("guias", at(2026, 11, 23, 9), users=followers(3))
         drv = FakeDriver(block_on="u0")
-        r = self.eng.try_send("academia", at(2026, 11, 23, 10), drv)
+        r = self.eng.try_send("guias", at(2026, 11, 23, 10), drv)
         self.assertTrue(r.startswith("bloqueo"))
-        self.assertEqual(self.db.state("academia")["paused"], 1)
+        self.assertEqual(self.db.state("guias")["paused"], 1)
         self.assertTrue(self.alerts)
-        self.assertEqual(self.eng.try_send("academia", at(2026, 11, 23, 12), drv), "pausada")
+        self.assertEqual(self.eng.try_send("guias", at(2026, 11, 23, 12), drv), "pausada")
         self.assertEqual(drv.sent, [])
 
     def test_combined_cap_with_other_bot(self):
         self.cfg.raw["global"]["combined_action_cap"] = 35
         self.eng.follow_counter = lambda c, a, n: (35, False)
-        self.eng.discover("academia", at(2026, 11, 23, 9), users=followers(3))
-        self.assertTrue(self.eng.try_send("academia", at(2026, 11, 23, 10), FakeDriver()).startswith("tope_combinado"))
+        self.eng.discover("guias", at(2026, 11, 23, 9), users=followers(3))
+        self.assertTrue(self.eng.try_send("guias", at(2026, 11, 23, 10), FakeDriver()).startswith("tope_combinado"))
         self.eng.follow_counter = lambda c, a, n: (0, True)
-        self.assertEqual(self.eng.try_send("academia", at(2026, 11, 23, 10), FakeDriver()), "pausada")
+        self.assertEqual(self.eng.try_send("guias", at(2026, 11, 23, 10), FakeDriver()), "pausada")
 
     def test_external_pause_blocks_dms(self):
-        self.eng.discover("academia", at(2026, 11, 23, 9), users=followers(2))
+        self.eng.discover("guias", at(2026, 11, 23, 9), users=followers(2))
         self.eng.ext_pause = lambda c, a, n: "login_bloqueado"
-        self.assertTrue(self.eng.try_send("academia", at(2026, 11, 23, 10), FakeDriver()).startswith("espera_externa"))
+        self.assertTrue(self.eng.try_send("guias", at(2026, 11, 23, 10), FakeDriver()).startswith("espera_externa"))
 
     def test_coordination_file(self):
         import json
@@ -244,19 +244,19 @@ class SchedulerLiveFakeDriverTests(unittest.TestCase):
         path = self.cfg.root / "coord.json"
         self.cfg.raw["coordination"] = {"state_file": str(path)}
         now = at(2026, 11, 23, 10)
-        self.assertEqual(external_actions_today(self.cfg, "academia", now), (20, False))   # ilegible: lo peor
-        path.write_text(json.dumps({"academia": {"actions_today": 7, "paused_today": True, "login_blocked": True}}))
-        self.assertEqual(external_actions_today(self.cfg, "academia", now), (7, True))
-        self.assertEqual(external_pause(self.cfg, "academia", now), "login_bloqueado")
+        self.assertEqual(external_actions_today(self.cfg, "guias", now), (20, False))   # ilegible: lo peor
+        path.write_text(json.dumps({"guias": {"actions_today": 7, "paused_today": True, "login_blocked": True}}))
+        self.assertEqual(external_actions_today(self.cfg, "guias", now), (7, True))
+        self.assertEqual(external_pause(self.cfg, "guias", now), "login_bloqueado")
         self.cfg.raw["coordination"] = {"state_file": ""}
-        self.assertEqual(external_actions_today(self.cfg, "academia", now), (0, False))
+        self.assertEqual(external_actions_today(self.cfg, "guias", now), (0, False))
 
     def test_no_double_contact_across_accounts(self):
-        self.eng.discover("inversiones", at(2026, 11, 23, 9), users=followers(1, "x"))
-        self.eng.discover("subastas", at(2026, 11, 23, 9), users=followers(1, "x"))
+        self.eng.discover("vivienda", at(2026, 11, 23, 9), users=followers(1, "x"))
+        self.eng.discover("reformas", at(2026, 11, 23, 9), users=followers(1, "x"))
         drv = FakeDriver()
-        self.eng.try_send("inversiones", at(2026, 11, 23, 10), drv)
-        self.assertEqual(self.eng.try_send("subastas", at(2026, 11, 23, 10), drv), "sin_leads")
+        self.eng.try_send("vivienda", at(2026, 11, 23, 10), drv)
+        self.assertEqual(self.eng.try_send("reformas", at(2026, 11, 23, 10), drv), "sin_leads")
         self.assertEqual(len(drv.sent), 1)
 
 
@@ -277,8 +277,8 @@ class RepliesTests(unittest.TestCase):
         self.assertFalse(safe_public("Llámanos al 900 000 010"))
         self.assertFalse(safe_public("Mira https://otra.web"))
         self.assertTrue(safe_public("¡Gracias por comentar!"))
-        dm = draft_dm("subastas", "Marta", "Info", "", "https://example.com/oportunidades/x", [])
-        self.assertIn("https://example.com/oportunidades/x", dm)
+        dm = draft_dm("reformas", "Marta", "Info", "", "https://example.com/viviendas/x", [])
+        self.assertIn("https://example.com/viviendas/x", dm)
         self.assertTrue(safe_dm(dm))
         self.assertTrue(too_similar("¡Gracias por el apoyo!", ["Gracias por el apoyo"]))
         self.assertFalse(too_similar("Te lo mandamos por privado", ["¡Gracias por el apoyo!"]))
@@ -304,19 +304,19 @@ class DemoReplierTests(unittest.TestCase):
 class PauseRampTests(unittest.TestCase):
     def test_auto_pause_steps_back_and_resumes(self):
         cfg, db, eng, alerts = make_env(live=True)
-        db.set_state("inversiones", first_send_date="2026-11-13")          # día 11 -> tope 20
+        db.set_state("vivienda", first_send_date="2026-11-13")          # día 11 -> tope 20
         now = at(2026, 11, 23, 10)
         from altavoz.scheduler import daily_cap
         self.assertEqual(daily_cap(cfg, "2026-11-13", now), 20)
-        eng.pause_account("inversiones", "challenge", now)
-        st = db.state("inversiones")
+        eng.pause_account("vivienda", "challenge", now)
+        st = db.state("vivienda")
         self.assertEqual(st["paused"], 1)
         self.assertEqual(daily_cap(cfg, st["first_send_date"], now), 16)  # un escalón atrás
-        self.assertEqual(eng.try_send("inversiones", now + timedelta(hours=12), None), "pausada")
-        eng.discover("inversiones", now, users=followers(3))
-        r = eng.try_send("inversiones", now + timedelta(hours=49), FakeDriver())
+        self.assertEqual(eng.try_send("vivienda", now + timedelta(hours=12), None), "pausada")
+        eng.discover("vivienda", now, users=followers(3))
+        r = eng.try_send("vivienda", now + timedelta(hours=49), FakeDriver())
         self.assertNotEqual(r, "pausada")
-        self.assertEqual(db.state("inversiones")["paused"], 0)
+        self.assertEqual(db.state("vivienda")["paused"], 0)
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,15 @@
+# Ejemplo Reformas (marca ficticia): personas que piensan reformar su casa.
+approved = false
+
+[initial]
+variants = [
+  "{saludo}! Gracias por seguir a {cuenta}. ¿Tienes alguna reforma en mente o de momento vas cogiendo ideas?",
+  "{saludo}, ¿qué tal? Gracias por seguirnos. ¿Te interesa más reformar cocina y baño o una reforma completa?",
+  "{saludo}! Una pregunta rápida para no mandarte nada que no te sirva: ¿en qué zona está la vivienda?",
+]
+
+[[followups]]
+after_days = 4
+variants = [
+  "{saludo}, te escribí hace unos días. Si quieres, te explico en dos líneas cómo preparamos un presupuesto. Sin compromiso.",
+]

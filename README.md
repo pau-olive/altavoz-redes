@@ -109,9 +109,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env                        # claves de Anthropic y TikTok (opcionales)
 # 1) Edita config.toml (cuentas, horario, vetos) y templates/*.toml (textos)
 bin/altavoz check                           # valida plantillas sin tocar Instagram
-bin/altavoz login inversiones               # una persona inicia sesión en la ventana de Chrome
-bin/altavoz whoami inversiones              # guarda el @usuario e id de la cuenta
-bin/altavoz discover inversiones            # lee seguidores
+bin/altavoz login vivienda                  # una persona inicia sesión en la ventana de Chrome
+bin/altavoz whoami vivienda                 # guarda el @usuario e id de la cuenta
+bin/altavoz discover vivienda               # lee seguidores
 bin/altavoz tick                            # sigue en SIMULACIÓN hasta poner las cuatro llaves
 ```
 
@@ -121,22 +121,22 @@ Para enviar de verdad hace falta, a la vez: `dry_run = false`, `enabled = true` 
 
 ```text
 bin/altavoz status                 estado de cuentas, modo, topes de hoy
-bin/altavoz preview academia       todas las variantes renderizadas con un nombre de ejemplo
+bin/altavoz preview guias          todas las variantes renderizadas con un nombre de ejemplo
 bin/altavoz tick                   un paso del programador (lo llama cron)
 bin/altavoz replies --seco         clasifica comentarios y redacta respuestas sin publicar
 bin/altavoz kill on                para todo al instante (también las respuestas)
-bin/altavoz pause subastas         pausa una cuenta
+bin/altavoz pause reformas         pausa una cuenta
 bin/altavoz tiktok creator         opciones de privacidad e interacción que permite la cuenta ahora
 bin/altavoz tiktok draft video.mp4 envía un vídeo a la bandeja de TikTok del creador
 ```
 
-Ejemplo de salida (recortada) de `bin/altavoz preview academia` con las plantillas de ejemplo:
+Ejemplo de salida (recortada) de `bin/altavoz preview guias` con las plantillas de ejemplo:
 
 ```text
---- lead de ejemplo: {'first_name': 'Marta', 'username': 'marta.inv'}
-[IA] Hola Marta! Gracias por seguir a Ejemplo Academia. ¿Estás empezando a aprender sobre inversión inmobiliaria o ya has hecho alguna operación?
+--- lead de ejemplo: {'first_name': 'Marta', 'username': 'marta.casa'}
+[IA] Hola Marta! Gracias por seguir a Ejemplo Guías. ¿Estás buscando tu primera vivienda o ya has pasado por una compra?
 [IB] Hola Marta, ¿qué tal? Vi que nos sigues. ¿Qué tema te gustaría que tratáramos en los próximos vídeos?
-[F1A día+3] Hola Marta, por si se te pasó: el curso de introducción de Ejemplo Academia es gratis. Si quieres, te dejo el acceso por aquí.
+[F1A día+3] Hola Marta, por si se te pasó: la guía de primera compra de Ejemplo Guías es gratis. Si quieres, te dejo el enlace por aquí.
 ```
 
 ## Estructura del repositorio

@@ -196,7 +196,7 @@ def make_handler(cfg):
                 except ValueError as e:
                     out.append(f"<div class='card bad'>{escape(acc['label'])}: {escape(str(e))}</div>")
                     continue
-                lead = {"first_name": "Marta", "username": "marta.inv"}
+                lead = {"first_name": "Marta", "username": "marta.casa"}
                 items = [(f"I{'ABCDE'[i]}", v) for i, v in enumerate(tpl["initial"]["variants"])]
                 for s, f in enumerate(tpl.get("followups", [])):
                     items += [(f"F{s+1}{'ABCDE'[i]} (día +{f['after_days']})", v) for i, v in enumerate(f["variants"])]
